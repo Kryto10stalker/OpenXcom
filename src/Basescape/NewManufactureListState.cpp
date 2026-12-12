@@ -533,7 +533,3 @@ void NewManufactureListState::fillProductionList(bool refreshCategories)
 }
 
 }
-
-
-
-×
