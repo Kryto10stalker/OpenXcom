@@ -55,8 +55,8 @@ ResearchState::ResearchState(Base *base) : _base(base)
 	_txtAllocated = new Text(150, 9, 160, 24);
 	_txtSpace = new Text(300, 9, 10, 34);
 	_txtProject = new Text(110, 17, 10, 44);
-	_txtScientists = new Text(106, 17, 120, 44);
-	_txtProgress = new Text(84, 9, 226, 44);
+	_txtScientists = new Text(44, 17, 124, 44);
+	_txtProgress = new Text(130, 9, 166, 44);
 	_lstResearch = new TextList(288, 112, 8, 62);
 
 	// Set palette
@@ -104,7 +104,7 @@ ResearchState::ResearchState(Base *base) : _base(base)
 	{
 		_lstResearch->setArrowColumn(192, ARROW_VERTICAL);
 	}
-	_lstResearch->setColumns(3, 158, 58, 70);
+	_lstResearch->setColumns(3, 118, 38, 132);
 	_lstResearch->setSelectable(true);
 	_lstResearch->setBackground(_window);
 	_lstResearch->setMargin(2);
@@ -259,7 +259,24 @@ void ResearchState::fillProjectList(size_t scrl)
 		const RuleResearch *r = proj->getRules();
 
 		std::string wstr = tr(r->getName());
-		_lstResearch->addRow(3, wstr.c_str(), sstr.str().c_str(), tr(proj->getResearchProgress()).c_str());
+		// Progress text + percent done, percent per day and days left
+		std::ostringstream pstr;
+		pstr << tr(proj->getResearchProgress());
+		if (proj->getCost() > 0)
+		{
+			int spent = proj->getSpent();
+			int cost = proj->getCost();
+			int assigned = proj->getAssigned();
+			pstr << " " << (100 * spent / cost) << "%";
+			if (assigned > 0)
+			{
+				int left = std::max(0, cost - spent);
+				int perDayX10 = (1000 * assigned) / cost; // tenths of a percent per day
+				int days = (left + assigned - 1) / assigned;
+				pstr << " +" << (perDayX10 / 10) << "." << (perDayX10 % 10) << "%/d " << days << "d";
+			}
+		}
+		_lstResearch->addRow(3, wstr.c_str(), sstr.str().c_str(), pstr.str().c_str());
 	}
 	_txtAvailable->setText(tr("STR_SCIENTISTS_AVAILABLE").arg(_base->getAvailableScientists()));
 	_txtAllocated->setText(tr("STR_SCIENTISTS_ALLOCATED").arg(_base->getAllocatedScientists()));
