@@ -1,0 +1,29 @@
+name: Windows build
+on:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Add msbuild to PATH
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Compile source (x86)
+        run: |
+          cd src
+          msbuild OpenXcom.2010.sln /v:minimal /m /p:BuildInParallel=true /p:PreferredToolArchitecture=x64 /p:Configuration=Release /p:Platform=Win32
+
+      - name: Create ZIP
+        shell: powershell
+        run: |
+          New-Item -ItemType "directory" -Path "artifacts"
+          Compress-Archive -Path "bin\Win32\Release\OpenXcom.exe", "bin\Win32\*.dll", "bin\common", "bin\standard", "bin\TFTD", "bin\UFO", "LICENSE.txt" -DestinationPath "artifacts\oxce_research.zip"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxce_research_windows
+          path: artifacts/*
