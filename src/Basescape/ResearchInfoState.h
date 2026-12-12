@@ -43,7 +43,7 @@ private:
 	TextButton *_btnCancel;
 	ArrowButton *_btnMore, *_btnLess;
 	Window *_window;
-	Text *_txtTitle, *_txtAvailableScientist, *_txtAvailableSpace, *_txtAllocatedScientist, *_txtMore, *_txtLess;
+	Text *_txtTitle, *_txtAvailableScientist, *_txtAvailableSpace, *_txtAllocatedScientist, *_txtInfo, *_txtMore, *_txtLess;
 	void setAssignedScientist();
 	ResearchProject *_project;
 	RuleResearch *_rule;

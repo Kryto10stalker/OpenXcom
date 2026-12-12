@@ -259,6 +259,10 @@ void ResearchState::fillProjectList(size_t scrl)
 		const RuleResearch *r = proj->getRules();
 
 		std::string wstr = tr(r->getName());
+		if (proj->getCost() > 0)
+		{
+			wstr += " (" + std::to_string(proj->getCost()) + ")";
+		}
 		// Progress text + percent done, percent per day and days left
 		std::ostringstream pstr;
 		pstr << tr(proj->getResearchProgress());

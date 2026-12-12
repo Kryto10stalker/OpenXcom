@@ -34,6 +34,8 @@
 #include "../Engine/Timer.h"
 #include "../Engine/RNG.h"
 #include <climits>
+#include <sstream>
+#include <algorithm>
 
 namespace OpenXcom
 {
@@ -83,6 +85,7 @@ void ResearchInfoState::buildUi()
 	_txtAllocatedScientist = new Text(210, 17, 61, 80);
 	_txtMore = new Text(110, 17, 85, 100);
 	_txtLess = new Text(110, 17, 85, 120);
+	_txtInfo = new Text(210, 9, 61, 135);
 	_btnCancel = new TextButton(90, 16, 61, 145);
 	_btnOk = new TextButton(90, 16, 169, 145);
 
@@ -107,6 +110,7 @@ void ResearchInfoState::buildUi()
 	add(_txtAllocatedScientist, "text", "allocateResearch");
 	add(_txtMore, "text", "allocateResearch");
 	add(_txtLess, "text", "allocateResearch");
+	add(_txtInfo, "text", "allocateResearch");
 	add(_btnMore, "button1", "allocateResearch");
 	add(_btnLess, "button1", "allocateResearch");
 
@@ -222,6 +226,23 @@ void ResearchInfoState::setAssignedScientist()
 	_txtAvailableScientist->setText(tr("STR_SCIENTISTS_AVAILABLE_UC").arg(_base->getAvailableScientists()));
 	_txtAvailableSpace->setText(tr("STR_LABORATORY_SPACE_AVAILABLE_UC").arg(_base->getFreeLaboratories()));
 	_txtAllocatedScientist->setText(tr("STR_SCIENTISTS_ALLOCATED").arg(_project->getAssigned()));
+
+	// Cost, percent per day and days left
+	std::ostringstream info;
+	int cost = _project->getCost();
+	int spent = _project->getSpent();
+	int assigned = _project->getAssigned();
+	if (cost > 0)
+	{
+		info << "Cost " << cost;
+		if (assigned > 0)
+		{
+			int perDayX10 = (1000 * assigned) / cost;
+			int days = (std::max(0, cost - spent) + assigned - 1) / assigned;
+			info << "  +" << (perDayX10 / 10) << "." << (perDayX10 % 10) << "%/d  " << days << "d";
+		}
+	}
+	_txtInfo->setText(info.str());
 }
 
 /**
